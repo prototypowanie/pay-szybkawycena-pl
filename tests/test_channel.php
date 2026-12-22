@@ -20,7 +20,12 @@ function assertCh(bool $cond, string $msg): void
     }
 }
 
-$routerRepo = '/home/tom/github/prototypowanie/api-prototypowanie-pl';
+$routerRepo = getenv('PROTOTYPOWANIE_ROUTER_REPO') ?: (
+    is_dir(dirname(__DIR__, 2) . '/prototypowanie/api-prototypowanie-pl/app/public')
+        ? dirname(__DIR__, 2) . '/prototypowanie/api-prototypowanie-pl'
+        : '/home/tom/github/prototypowanie/api-prototypowanie-pl'
+);
+$hasRouterRepo = is_dir($routerRepo . '/app/public');
 $tmp = sys_get_temp_dir() . '/pay-szybkawycena-pl-test-' . bin2hex(random_bytes(4));
 mkdir($tmp, 0700, true);
 
@@ -50,6 +55,9 @@ try {
     assertCh($de['region'] === 'EU' && $de['vat_bps'] === 0, 'DE VAT-UE 0% Reverse Charge');
     assertCh($us['region'] === 'GLOBAL' && $us['vat_bps'] === 0, 'US export 0%');
 
+    if (!$hasRouterRepo) {
+        echo "SKIP cross-repo api-prototypowanie-pl E2E (PROTOTYPOWANIE_ROUTER_REPO not present); unit tests passed\n";
+    } else {
     // 3. Spin up local api.prototypowanie.pl + this channel server and verify 401 gate + live routing
     $secret = 'ch_secret_' . bin2hex(random_bytes(6));
     $routerCfgFile = $tmp . '/router.config.php';
@@ -200,6 +208,7 @@ PHP
     }
 
     echo "PASS prototypowanie/pay-szybkawycena-pl auth-only gate, PersonAuth client, and api.prototypowanie.pl routing\n";
+    }
 } finally {
     array_map('unlink', glob($tmp . '/*') ?: []);
     @rmdir($tmp);
