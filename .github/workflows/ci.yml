@@ -22,5 +22,8 @@ jobs:
       - name: Lint PHP files
         run: |
           find app tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Run payment channel tests
-        run: php tests/test_channel.php
+      - name: Run all tests
+        run: |
+          for test in tests/*.php; do
+            php "$test"
+          done
