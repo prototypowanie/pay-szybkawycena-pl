@@ -104,6 +104,9 @@
       },
       "integration": {
         "ownedPaths": [
+          "Makefile",
+          "deploy/publish-plesk.sh",
+          "ssot/project.ssot.json",
           "VERSION",
           "package.json",
           "package-lock.json",
