@@ -5,7 +5,7 @@ validate:
 	for f in app/lib/*.php app/public/*.php; do php -l "$$f"; done
 
 test: validate
-	php tests/test_channel.php
+	for test in tests/*.php; do php "$$test" || exit 1; done
 
 publish:
 	bash deploy/publish-plesk.sh
